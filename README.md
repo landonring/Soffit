@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/binary-universal%20arm64%20%2B%20x86__64-8b949e?style=for-the-badge" alt="Universal binary">
   <img src="https://img.shields.io/badge/dependencies-none-brightgreen?style=for-the-badge" alt="No dependencies">
   <img src="https://img.shields.io/badge/price-%240%20forever-2ea44f?style=for-the-badge" alt="Free, no trial and no Pro tier">
-  <img src="https://img.shields.io/badge/licence-MIT-8b949e?style=for-the-badge" alt="MIT licence">
+  <img src="https://img.shields.io/badge/licence-source--available-8b949e?style=for-the-badge" alt="Source-available, no redistribution">
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ On a Mac with a real notch it measures the cutout and sits exactly against it. O
 
 > Slide the pointer to the top of the screen. A black pill becomes a bar with your calendar on the left and the track that is playing on the right. Click the artwork and the whole notch becomes the player, with the lyric line highlighted as it is sung.
 
-No dependencies, no account, no analytics — and no price. It is a 6.7 MB universal app built with Swift and SwiftUI, MIT-licensed end to end, with no trial clock, no licence key and no Pro tier. It installs from a terminal one-liner and keeps every setting in your own Application Support folder.
+No dependencies, no account, no analytics — and no price. It is a 6.7 MB universal app built with Swift and SwiftUI, with its whole source in this repository — readable and changeable, but not redistributable — and no trial clock, no licence key and no Pro tier. It installs from a terminal one-liner and keeps every setting in your own Application Support folder.
 
 <p align="center">
   <b>Free forever.</b> Everything below is included — see <a href="#free-and-that-is-the-whole-point">what the paid notch apps charge instead</a>.<br>
@@ -94,7 +94,7 @@ No dependencies, no account, no analytics — and no price. It is a 6.7 MB unive
 
 ## Free, and that is the whole point
 
-The notch has become a paid category. The best-known apps sell a licence for $5 to $25, and a few add a monthly plan on top of that. Soffit doesn't: it is MIT-licensed, every feature is in this repository, and there is no trial countdown, no licence key, no account and no “Pro” tier holding anything back.
+The notch has become a paid category. The best-known apps sell a licence for $5 to $25, and a few add a monthly plan on top of that. Soffit doesn't: its full source is in this repository, every feature is included, and there is no trial countdown, no licence key, no account and no “Pro” tier holding anything back.
 
 ### What the others charge
 
@@ -102,7 +102,7 @@ Prices checked in December 2026 — they move, and each developer's own page is 
 
 | App | Price | Free trial | Source | Runs on a Mac without a notch |
 | --- | --- | --- | --- | --- |
-| **Soffit** | **$0, with nothing above it** | Not needed | MIT, all of it | Yes — it draws the pill itself |
+| **Soffit** | **$0, with nothing above it** | Not needed | Public, all of it | Yes — it draws the pill itself |
 | [Boring Notch](https://github.com/TheBoredTeam/boring.notch) | Free | — | GPL-3.0 | Not stated |
 | Notchy | $24.99 once | 7 days | Closed | Yes |
 | [NotchNook](https://lo.cafe/notchnook) | $15 Classic, $19 Pro, or $2–$3 a month | 48 hours | Closed | Yes |
@@ -127,13 +127,13 @@ Nothing in this app is a teaser for a paid version:
 
 ### The other free option
 
-[Boring Notch](https://github.com/TheBoredTeam/boring.notch) is the other serious free app, and it is a good one: GPL-3.0, a large community, and a sharp focus on media and system HUDs. Soffit is MIT instead of copyleft, draws its own pill on Macs that have no notch, and puts the emphasis on the two-wing widget layout rather than HUD replacements. Pick whichever shape you want the notch to be.
+[Boring Notch](https://github.com/TheBoredTeam/boring.notch) is the other serious free app, and it is a good one: GPL-3.0, a large community, and a sharp focus on media and system HUDs. Soffit also publishes its source, under a no-redistribution licence rather than GPL-3.0, draws its own pill on Macs that have no notch, and puts the emphasis on the two-wing widget layout rather than HUD replacements. Pick whichever shape you want the notch to be.
 
 ### The catch
 
 There isn't one, but here is the honest shape of it: Soffit is a personal project, not a company. Updates arrive when they arrive, there is no support inbox, and without a Developer ID the build is signed with a free certificate rather than notarized. If a paid notch app earns its $25 for you — onboarding, a support address, a notarized download — buy that one. It is a fair deal for a tool you use every day.
 
-What you get here instead is the thing a paid app cannot give you: the source. Fork it, change the widget set, strip it down to a clock if that is all you want. MIT means you can, without asking.
+What you get here instead is the thing a paid app cannot give you: the source. Read it, change the widget set, strip it down to a clock and run that yourself — the licence asks only that you do not hand your copy to anyone else.
 
 If you want to say thanks, [star the repo](https://github.com/landonring/Soffit) or send a reproducible bug — that is worth more than a donation.
 
@@ -344,7 +344,7 @@ install.sh                  install, update, uninstall
 
 ## License
 
-MIT. Use it, fork it, ship it, sell something built on it — keep the copyright notice and do not hold the author liable. See [LICENSE](LICENSE).
+Source-available, no redistribution. Use it, read it, change it and build your own version for yourself — personal or work use, no fee, no account. You may not redistribute it or a modified build, whether as a fork, a package, an app store listing or part of another product. See [LICENSE](LICENSE).
 
 <p align="center">
   The top of your screen, but useful.

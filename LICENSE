@@ -1,21 +1,41 @@
-MIT License
-
+Soffit License
 Copyright (c) 2026 Landon Ring
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This software and its source code (the "Software") are published so that you can
+use, study and change them for yourself. They are not published for
+redistribution.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. What you may do
+
+Permission is granted, free of charge, to any person who obtains a copy of the
+Software to run, copy, modify and build it, for any purpose, personal or
+commercial, on machines you own or control, and to keep the results to yourself.
+
+You may share the source with people who are working with you on your own
+private version, provided they accept these terms as well.
+
+2. What you may not do
+
+You may not redistribute the Software. That means you may not publish or hand
+the Software, or any modified version of it, in source or compiled form, to
+anyone outside your own private use — including through forks, mirrors, package
+managers, app stores, websites, file sharing, or products and services you give
+to other people. You may not sell it, sublicense it, or bundle it into anything
+you distribute.
+
+You may not present a modified version as this project, or use its name, icon or
+identity for one.
+
+3. No warranty
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+4. Termination
+
+Any breach of these terms ends your permission to use the Software. No
+trademark or other rights are granted except as stated above.
