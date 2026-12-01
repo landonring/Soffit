@@ -1,0 +1,8 @@
+.build/
+.build-arm64/
+.build-x86/
+dist/
+.DS_Store
+*.xcodeproj
+.freebuff/
+.cloud-attachments/

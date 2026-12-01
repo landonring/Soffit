@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>Soffit</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.landonring.soffit</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Soffit</string>
+	<key>CFBundleDisplayName</key>
+	<string>Soffit</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Soffit. A Dynamic Island-style notch for macOS.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Soffit reads the current track and controls playback in Spotify and Music so the notch can show what is playing.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Soffit shows today's events and the next meeting in the notch.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Soffit shows reminders that are due and lets you tick them off.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Soffit uses your current location only to fetch local weather for the notch.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>Soffit uses your current location only to fetch local weather for the notch.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Soffit shows the current track and controls playback.</string>
+</dict>
+</plist>
