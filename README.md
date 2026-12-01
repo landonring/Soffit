@@ -64,11 +64,11 @@ No dependencies, no account, no analytics — and no price. It is a 6.7 MB unive
 | **Focus** | Runs your own "Toggle Focus" Shortcut |
 | **Shortcuts** | Your first pinned Shortcut, one click to run |
 | **Visualiser** | A live bar visualiser for whatever is playing |
-| **Keep Awake** | Holds a power assertion so the Mac will not idle sleep; tap to toggle, shows the countdown |
+| **Keep Awake** | Holds a power assertion so the Mac will not idle sleep; click to pick 5, 10, 20, 40 or 60 minutes, a custom length, or until you turn it off, and it shows the countdown |
 
 **One size, and it wraps.** Every widget is exactly the same 140 × 84 tile — no mix of narrow chips and wide cards. A wing fits as many as its width allows; whatever doesn't fit wraps onto a second (or third) row, centred, and the wings grow taller instead of wider. The Wings height setting is a minimum now: the panel takes whichever is larger, the setting or what the rows need.
 
-**Keep awake, three ways.** The Keep Awake widget toggles it from the notch, the menu bar has a Keep Awake submenu with 5, 10, 20, 40 or 60 minutes, a Custom… entry for any length from 1 to 1440 minutes, or until you turn it off, and Settings → Behaviour has the same switch plus the same duration menu. It uses `IOPMAssertionCreateWithName` with `PreventUserIdleSystemSleep`, so the system stays up while the display may still turn off, the timer releases the assertion on its own, and quitting Soffit releases it immediately.
+**Keep awake, three ways.** The Keep Awake widget opens a menu of 5, 10, 20, 40 or 60 minutes, a Custom… entry for any length from 1 to 1440 minutes, or until you turn it off, and counts the time down while it holds; the menu bar has a Keep Awake submenu with the same choices, and Settings → Behaviour has the same switch plus the same duration menu. It uses `IOPMAssertionCreateWithName` with `PreventUserIdleSystemSleep`, so the system stays up while the display may still turn off, the timer releases the assertion on its own, and quitting Soffit releases it immediately.
 
 **The player.** Spotify and Apple Music, read through their own scripting interfaces, so artwork, position and transport all work. Position is interpolated locally between samples, which is why the scrubber moves smoothly instead of stepping once a second.
 
@@ -78,13 +78,13 @@ No dependencies, no account, no analytics — and no price. It is a 6.7 MB unive
 
 **Liquid, not bouncy.** The window itself is animated with a real spring (response 0.38 s, damping 0.74 by default), so the island grows out of the notch instead of fading in over it. Corner radii, width and height are all in the same motion. Everything honours Reduce Motion, and all timers stop when the notch is closed.
 
-**Black, like the island.** The surface is solid black with a whisper of top sheen, so artwork, type and the accent waveform carry the colour instead of a translucent panel. Content sits directly on it, separated by hairline rules, and the compact state is a true capsule: artwork on the left, time and the animated waveform on the right. A soft cast shadow keeps it attached to the menu bar.
+**Black, like the island.** The surface is solid black by default, with a whisper of top sheen, so artwork, type and the accent waveform carry the colour instead of a translucent panel. If you would rather see your wallpaper through it, Appearance → Background switches the island to liquid glass: a live backdrop blur with a dark scrim, driven by one **Glass** slider that runs from clear (you see straight through, with only a bright lens line along the rim) to heavy frost. Content sits directly on it, separated by hairline rules, and the compact state is a true capsule: artwork on the left, time and the animated waveform on the right. A soft cast shadow keeps it attached to the menu bar.
 
 **Customisation.** A separate settings app, laid out like System Settings, with a live notch preview that reacts as you drag:
 
 - **Widgets** — drag between left and right, reorder, remove; the library explains each one
-- **Appearance** — six accent presets, corner radius, shadow, edge glow, grain, notch and player dimensions
-- **Behaviour** — open on hover or click, close delay, music focus, hide in full screen, launch at login, HUD
+- **Appearance** — six accent presets, black or liquid glass background, corner radius, shadow, edge glow, grain, notch and player dimensions
+- **Behaviour** — open on hover (only when the pointer is on the notch itself) or click, close delay, music focus, hide in full screen, launch at login, HUD
 - **Motion** — spring response and damping, Reduce Motion override, lyrics and visualiser toggles
 - **Permissions** — what is granted, what is not, and a button to the right pane
 - **Presets** — save, apply, delete, export and import as JSON
@@ -153,7 +153,7 @@ Soffit is the same app under a new bundle identifier. On first launch it takes o
 
 ### What the script does, so there are no surprises
 
-1. Downloads `Soffit-1.0.0.zip` from the latest release.
+1. Downloads `Soffit-2.0.0.zip` from the latest release.
 2. Downloads `SHA256SUMS` next to it and refuses to continue if the zip's hash does not match, or if there is no checksum to compare against.
 3. Unpacks with `ditto` and verifies the code signature. A build signed with a free Apple Development certificate verifies differently from a Developer ID build, so a failed verification is a warning, not a stop.
 4. Quits any running copy, replaces the app, removes the quarantine flag and opens it.
@@ -261,7 +261,7 @@ Everything else — calendar, reminders, clipboard, timers, battery, system load
 | Hovering does nothing | Check **Settings → Behaviour → Open on hover**. `⌥⌘N` and clicking the notch always work. |
 | The notch vanished during a video | That is **Hide in full screen**. Turn it off in Behaviour. |
 | Presets import does nothing | The file must be a JSON array of presets exported by Soffit itself. |
-| The installer refuses with a checksum mismatch | Re-run it. If it repeats, download the zip and `SHA256SUMS` from the same release and run `./install.sh path/to/Soffit-1.0.0.zip`. |
+| The installer refuses with a checksum mismatch | Re-run it. If it repeats, download the zip and `SHA256SUMS` from the same release and run `./install.sh path/to/Soffit-2.0.0.zip`. |
 | Login item disappears after an update | Toggle **Launch at login** off and on in Settings; replacing the bundle drops the registration. |
 
 Something not on this list? [Open an issue](https://github.com/landonring/Soffit/issues).
@@ -281,7 +281,7 @@ cd Soffit
 `build.sh` cross-compiles `arm64` and `x86_64` into separate scratch paths, merges them with `lipo`, generates the `.icns` from `Resources/icon-1024.png`, signs with whatever identity is in your keychain, verifies the result and packages it. It prints exactly three files to publish:
 
 ```
-dist/Soffit-1.0.0.zip
+dist/Soffit-2.0.0.zip
 dist/SHA256SUMS
 dist/Soffit.app
 ```
@@ -301,7 +301,7 @@ Notarization needs a paid Apple Developer account, so it is skipped unless you e
 ### Installing a build you made
 
 ```bash
-./install.sh dist/Soffit-1.0.0.zip --prefix "$HOME/Applications" --no-launch
+./install.sh dist/Soffit-2.0.0.zip --prefix "$HOME/Applications" --no-launch
 ```
 
 The script verifies `dist/SHA256SUMS` and the signature before it copies anything, exactly as it does for a release download.
@@ -310,8 +310,8 @@ The script verifies `dist/SHA256SUMS` and the signature before it copies anythin
 
 1. Bump `VERSION` in `build.sh`, `SCRIPT_VERSION` in `install.sh`, `CFBundleShortVersionString` in `Info.plist` and the filenames in this README.
 2. `./build.sh`, then copy `install.sh` into `dist/` so the published script is the same text you tested.
-3. Verify: `cd dist && shasum -a 256 -c SHA256SUMS`, then `ditto -x -k Soffit-1.0.0.zip /tmp/check` and `codesign --verify --deep --strict /tmp/check/Soffit.app`.
-4. Create a release tagged `v1.0.0` on GitHub and attach exactly three files: `install.sh`, `Soffit-1.0.0.zip`, `SHA256SUMS`.
+3. Verify: `cd dist && shasum -a 256 -c SHA256SUMS`, then `ditto -x -k Soffit-2.0.0.zip /tmp/check` and `codesign --verify --deep --strict /tmp/check/Soffit.app`.
+4. Create a release tagged `v2.0.0` on GitHub and attach exactly three files: `install.sh`, `Soffit-2.0.0.zip`, `SHA256SUMS`.
 
 `releases/latest/download/...` always resolves to the newest release, so the install command never changes between versions.
 

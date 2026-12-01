@@ -716,6 +716,43 @@ struct AppearancePane: View {
             }
 
             SettingsCard(title: "Surface") {
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Background")
+                            .font(DS.label(12, .medium))
+                            .foregroundStyle(DS.primary)
+                        Text("Black stays solid; liquid glass lets the desktop show through")
+                            .font(DS.label(10.5))
+                            .foregroundStyle(DS.tertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Picker("", selection: Binding(
+                        get: { env.store.settings.resolvedBackground },
+                        set: { env.store.settings.background = $0 }
+                    )) {
+                        ForEach(NotchBackground.allCases) { style in
+                            Text(style.title).tag(style)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(width: 190)
+                }
+                if env.store.settings.resolvedBackground == .glass {
+                    SliderRow(
+                        title: "Glass",
+                        subtitle: "Clear on the left, to see straight through; heavy frost on the right",
+                        value: Binding(
+                            get: { env.store.settings.resolvedGlassStrength },
+                            set: { env.store.settings.glassStrength = $0 }
+                        ),
+                        range: 0...1,
+                        format: { value in
+                            value < 0.08 ? "Clear" : value > 0.92 ? "Frosted" : "\(Int(value * 100))%"
+                        }
+                    )
+                }
                 SliderRow(title: "Corner radius", subtitle: nil, value: env.bind(\.cornerRadius), range: 12...40, format: { "\(Int($0)) pt" })
                 SliderRow(title: "Shadow", subtitle: nil, value: env.bind(\.shadowStrength), range: 0...1, format: { "\(Int($0 * 100))%" })
                 SliderRow(title: "Edge glow", subtitle: nil, value: env.bind(\.borderGlow), range: 0...1, format: { "\(Int($0 * 100))%" })

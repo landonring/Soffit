@@ -237,9 +237,10 @@ struct WeatherChip: View {
                 .font(DS.label(9.5, .medium))
                 .foregroundStyle(DS.secondary)
             if let snapshot = service.snapshot, let today = snapshot.daily.first {
+                let unit = env.store.settings.temperatureUnit
                 HStack(spacing: 4) {
-                    Text("H \(Int(today.1.rounded()))°")
-                    Text("L \(Int(today.2.rounded()))°")
+                    Text("H \(Int(unit.convert(today.1).rounded()))°")
+                    Text("L \(Int(unit.convert(today.2).rounded()))°")
                 }
                 .font(DS.mono(9.5, .medium))
                 .foregroundStyle(DS.tertiary)
@@ -255,8 +256,7 @@ struct WeatherChip: View {
 
     private var temperatureText: String {
         guard let temp = service.snapshot?.temperature else { return "–°" }
-        let value = env.store.settings.temperatureUnit == .celsius ? temp : temp * 9 / 5 + 32
-        return "\(Int(value.rounded()))°"
+        return "\(Int(env.store.settings.temperatureUnit.convert(temp).rounded()))°"
     }
 }
 
@@ -536,43 +536,84 @@ struct KeepAwakeChip: View {
     @ObservedObject var service: KeepAwakeService
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 5)) { _ in
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 5) {
-                    Image(systemName: service.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
-                        .font(.system(size: 10, weight: .semibold))
-                    Text("Keep awake")
-                        .font(DS.label(10, .semibold))
-                    Spacer(minLength: 0)
-                    if service.isActive {
-                        Circle()
-                            .fill(env.settings.accent.primary)
-                            .frame(width: 5, height: 5)
-                    }
-                }
-                .foregroundStyle(service.isActive ? env.settings.accent.primary : DS.tertiary)
-
-                Spacer(minLength: 0)
-
-                Text(headline)
-                    .font(DS.mono(16, .semibold))
-                    .foregroundStyle(service.isActive ? DS.primary : DS.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-
-                Text(service.isActive ? "Tap to release" : "Tap to hold")
-                    .font(DS.label(9.5, .medium))
-                    .foregroundStyle(DS.tertiary)
-                    .lineLimit(1)
+        ZStack {
+            TimelineView(.periodic(from: .now, by: 5)) { _ in
+                content
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
+            // The whole chip is the menu's button, so the pointer only has to
+            // land anywhere on it to pick a length.
+            Menu {
+                items
+            } label: {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .buttonStyle(.plain)
         }
-        .onTapGesture {
-            service.toggle(minutes: KeepAwakeService.preferredMinutes)
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 5) {
+                Image(systemName: service.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
+                    .font(.system(size: 10, weight: .semibold))
+                Text("Keep awake")
+                    .font(DS.label(10, .semibold))
+                Spacer(minLength: 0)
+                if service.isActive {
+                    Circle()
+                        .fill(env.settings.accent.primary)
+                        .frame(width: 5, height: 5)
+                }
+            }
+            .foregroundStyle(service.isActive ? env.settings.accent.primary : DS.tertiary)
+
+            Spacer(minLength: 0)
+
+            Text(headline)
+                .font(DS.mono(16, .semibold))
+                .foregroundStyle(service.isActive ? DS.primary : DS.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+
+            Text(service.isActive ? "Tap to change" : "Choose a time")
+                .font(DS.label(9.5, .medium))
+                .foregroundStyle(DS.tertiary)
+                .lineLimit(1)
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var items: some View {
+        if service.isActive {
+            Button("Turn off") { service.deactivate() }
+            Divider()
+        }
+        ForEach(KeepAwakeService.presets, id: \.self) { minutes in
+            Button(KeepAwakeService.label(for: minutes)) { hold(for: minutes) }
+        }
+        Divider()
+        Button("Custom…") {
+            let fallback = KeepAwakeService.preferredMinutes > 0 ? KeepAwakeService.preferredMinutes : 45
+            // The menu is still closing; ask once it is gone.
+            DispatchQueue.main.async {
+                if let minutes = KeepAwakePrompt.ask(defaultMinutes: fallback) {
+                    hold(for: minutes)
+                }
+            }
+        }
+        Button("Until I turn it off") { hold(for: 0) }
+    }
+
+    private func hold(for minutes: Int) {
+        KeepAwakeService.setPreferredMinutes(minutes)
+        service.activate(minutes: minutes)
     }
 
     private var headline: String {

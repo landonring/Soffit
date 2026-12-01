@@ -13,7 +13,7 @@ struct MusicFocusView: View {
     var body: some View {
         HStack(spacing: 18) {
             if let track = media.nowPlaying {
-                player(track)
+                player(track, wide: !env.settings.showLyrics)
                 if env.settings.showLyrics {
                     Rectangle()
                         .fill(Color.white.opacity(0.08))
@@ -62,7 +62,9 @@ struct MusicFocusView: View {
 
     // MARK: Player
 
-    private func player(_ track: NowPlaying) -> some View {
+    /// With the lyrics hidden the player takes the whole width instead of
+    /// leaving the right half of the island empty.
+    private func player(_ track: NowPlaying, wide: Bool) -> some View {
         HStack(alignment: .top, spacing: 14) {
             artwork
 
@@ -105,13 +107,13 @@ struct MusicFocusView: View {
                         .foregroundStyle(Color.white.opacity(0.5))
                         .frame(width: 40, alignment: .trailing)
                 }
-                .frame(width: 306)
+                .frame(maxWidth: wide ? .infinity : 306)
 
                 Spacer(minLength: 12)
 
-                transport(track)
+                transport(track, wide: wide)
             }
-            .frame(width: 306, alignment: .leading)
+            .frame(maxWidth: wide ? .infinity : 306, alignment: .leading)
         }
     }
 
@@ -121,7 +123,7 @@ struct MusicFocusView: View {
         return parts.joined(separator: " — ")
     }
 
-    private func transport(_ track: NowPlaying) -> some View {
+    private func transport(_ track: NowPlaying, wide: Bool) -> some View {
         HStack(spacing: 26) {
             Spacer(minLength: 0)
             Button {
@@ -170,7 +172,7 @@ struct MusicFocusView: View {
             .help("Back to widgets")
 
         }
-        .frame(width: 306, alignment: .leading)
+        .frame(maxWidth: wide ? .infinity : 306, alignment: .leading)
     }
 
     // MARK: Empty

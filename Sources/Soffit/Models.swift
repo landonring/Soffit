@@ -158,6 +158,15 @@ enum AccentPreset: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// How the island's own surface is filled.
+enum NotchBackground: String, Codable, CaseIterable, Identifiable {
+    case black
+    case glass
+
+    var id: String { rawValue }
+    var title: String { self == .black ? "Black" : "Liquid glass" }
+}
+
 enum TemperatureUnit: String, Codable, CaseIterable, Identifiable {
     case celsius
     case fahrenheit
@@ -165,6 +174,11 @@ enum TemperatureUnit: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String { self == .celsius ? "Celsius" : "Fahrenheit" }
     var symbol: String { self == .celsius ? "°C" : "°F" }
+
+    /// Open-Meteo always answers in Celsius, so every number goes through here.
+    func convert(_ celsius: Double) -> Double {
+        self == .celsius ? celsius : celsius * 9 / 5 + 32
+    }
 }
 
 // MARK: - Settings
@@ -185,6 +199,12 @@ struct NotchSettings: Codable, Equatable {
     var shadowStrength: Double = 0.55
     var borderGlow: Double = 0.5
     var grainEnabled: Bool = true
+    /// nil means "never configured", which is the solid black the app shipped with.
+    var background: NotchBackground? = nil
+    var resolvedBackground: NotchBackground { background ?? .black }
+    /// 0 is glass you can see straight through, 1 is heavy frost.
+    var glassStrength: Double? = nil
+    var resolvedGlassStrength: Double { min(1, max(0, glassStrength ?? 0.55)) }
 
     // Geometry
     var notchWidth: Double = 210

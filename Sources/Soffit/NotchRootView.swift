@@ -56,6 +56,46 @@ struct NotchSurface: View {
         .animation(.easeInOut(duration: 0.22), value: radius)
     }
 
+    private var glassStrength: Double { settings.resolvedGlassStrength }
+
+    /// Solid black by default. Liquid glass puts a live backdrop blur behind the
+    /// surface: the blur fades in with `glassStrength`, so the left end of the
+    /// slider is glass you see straight through and the right end is heavy frost.
+    /// A dark scrim rides the same slider to keep white type readable.
+    @ViewBuilder
+    private var backgroundLayer: some View {
+        switch settings.resolvedBackground {
+        case .black:
+            Color.black
+        case .glass:
+            ZStack {
+                GlassBackground(material: .underWindowBackground, blending: .behindWindow)
+                    .opacity(0.10 + 0.90 * glassStrength)
+                Color.black.opacity(0.08 + 0.34 * glassStrength)
+            }
+        }
+    }
+
+    /// Where the blur really cannot go, the edge does the work: Liquid Glass
+    /// catches light along its rim, which is what makes it read as a thick,
+    /// refracting pane rather than a flat tint.
+    private var glassLens: some View {
+        shape
+            .stroke(
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(0.14 + 0.34 * glassStrength),
+                        Color.clear
+                    ],
+                    startPoint: .top,
+                    endPoint: UnitPoint(x: 0.5, y: 0.6)
+                ),
+                lineWidth: 1.1
+            )
+            .blendMode(.plusLighter)
+            .allowsHitTesting(false)
+    }
+
     private var shadowLayer: some View {
         shape
             .stroke(Color.black.opacity(0.55), lineWidth: 12)
@@ -67,7 +107,7 @@ struct NotchSurface: View {
 
     private var collapsedSurface: some View {
         ZStack(alignment: .top) {
-            shape.fill(Color.black)
+            backgroundLayer.clipShape(shape)
             shape.fill(
                 LinearGradient(
                     colors: [Color.white.opacity(0.028), Color.clear],
@@ -76,6 +116,13 @@ struct NotchSurface: View {
                 )
             )
             CollapsedContent(env: env)
+                // Clear glass can sit over a bright wallpaper, so the type gets a
+                // soft drop shadow of its own in that mode.
+                .shadow(
+                    color: settings.resolvedBackground == .glass ? Color.black.opacity(0.45) : .clear,
+                    radius: settings.resolvedBackground == .glass ? 2.5 : 0,
+                    y: 0.5
+                )
                 .clipShape(shape)
 
             if let hud = env.ui.hud, env.ui.hudVisible {
@@ -85,7 +132,12 @@ struct NotchSurface: View {
             }
         }
         .overlay(
-            shape.stroke(Color.white.opacity(0.075), lineWidth: 0.8)
+            ZStack {
+                shape.stroke(Color.white.opacity(0.075), lineWidth: 0.8)
+                if settings.resolvedBackground == .glass {
+                    glassLens
+                }
+            }
         )
         .contentShape(shape)
         .onTapGesture {
@@ -97,7 +149,7 @@ struct NotchSurface: View {
 
     private var expandedSurface: some View {
         ZStack(alignment: .top) {
-            DS.island
+            backgroundLayer
             LinearGradient(
                 colors: [Color.white.opacity(0.028), Color.clear],
                 startPoint: .top,
@@ -107,19 +159,26 @@ struct NotchSurface: View {
                 GrainOverlay(opacity: 0.012)
             }
 
-            switch mode {
-            case .wings:
-                WingsContent(env: env)
-                    .padding(.top, 0)
-            case .music:
-                MusicFocusView(env: env)
-            case .shelf:
-                ShelfView(env: env)
-            case .timer:
-                TimerSetupView(env: env)
-            case .collapsed:
-                EmptyView()
+            Group {
+                switch mode {
+                case .wings:
+                    WingsContent(env: env)
+                        .padding(.top, 0)
+                case .music:
+                    MusicFocusView(env: env)
+                case .shelf:
+                    ShelfView(env: env)
+                case .timer:
+                    TimerSetupView(env: env)
+                case .collapsed:
+                    EmptyView()
+                }
             }
+            .shadow(
+                color: settings.resolvedBackground == .glass ? Color.black.opacity(0.45) : .clear,
+                radius: settings.resolvedBackground == .glass ? 2.5 : 0,
+                y: 0.5
+            )
 
             if let hud = env.ui.hud, env.ui.hudVisible, mode != .collapsed {
                 VStack {
@@ -132,17 +191,22 @@ struct NotchSurface: View {
         }
         .clipShape(shape)
         .overlay(
-            shape.stroke(
-                LinearGradient(
-                    colors: [
-                        Color.white.opacity(0.18 * settings.borderGlow + 0.03),
-                        Color.white.opacity(0.03)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                ),
-                lineWidth: 0.8
-            )
+            ZStack {
+                shape.stroke(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.18 * settings.borderGlow + 0.03),
+                            Color.white.opacity(0.03)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.8
+                )
+                if settings.resolvedBackground == .glass {
+                    glassLens
+                }
+            }
         )
     }
 }

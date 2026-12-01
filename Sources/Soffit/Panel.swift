@@ -94,7 +94,14 @@ final class NotchPanel: NSPanel {
 final class HoverTrackingView: NSView {
     var onEnter: (() -> Void)?
     var onExit: (() -> Void)?
+    /// The island itself, in this view's coordinates. The window is padded out so
+    /// the shadow has room to fall, and that padding reaches well past the notch,
+    /// so entering the window is not the same as arriving at the island: the
+    /// pointer has to be over the island for the notch to open.
+    var hoverRect: NSRect = .zero
+
     private var tracking: NSTrackingArea?
+    private var inside = false
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
@@ -103,7 +110,7 @@ final class HoverTrackingView: NSView {
         if let tracking { removeTrackingArea(tracking) }
         let area = NSTrackingArea(
             rect: bounds,
-            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],
             owner: self,
             userInfo: nil
         )
@@ -111,8 +118,21 @@ final class HoverTrackingView: NSView {
         tracking = area
     }
 
-    override func mouseEntered(with event: NSEvent) { onEnter?() }
-    override func mouseExited(with event: NSEvent) { onExit?() }
+    override func mouseEntered(with event: NSEvent) { updateHover(for: event) }
+    override func mouseMoved(with event: NSEvent) { updateHover(for: event) }
+
+    /// Leaving the window always leaves the island.
+    override func mouseExited(with event: NSEvent) { setInside(false) }
+
+    private func updateHover(for event: NSEvent) {
+        setInside(hoverRect.contains(convert(event.locationInWindow, from: nil)))
+    }
+
+    private func setInside(_ value: Bool) {
+        guard value != inside else { return }
+        inside = value
+        if value { onEnter?() } else { onExit?() }
+    }
 }
 
 // MARK: - Spring
@@ -378,6 +398,15 @@ final class NotchController: NSObject {
         let size = CGSize(width: max(springW.value, 1), height: max(springH.value, 1))
         let frame = windowFrame(forContent: size)
         panel.setFrame(frame, display: display)
+        updateHoverRect(forContent: size)
+    }
+
+    /// Only the visible surface counts as hovering. The island sits in a window
+    /// that is `shadowPadding` larger on every side, so the hover region is the
+    /// surface inset from that padding, and it follows the spring as it grows.
+    private func updateHoverRect(forContent size: CGSize) {
+        let pad = Self.shadowPadding
+        tracking?.hoverRect = NSRect(x: pad, y: pad, width: size.width, height: size.height)
     }
 
     // MARK: Modes
@@ -531,13 +560,20 @@ final class NotchController: NSObject {
         scheduleCollapse()
     }
 
+    /// The island's rectangle in screen coordinates, which is what hovering and
+    /// the close delay go by — not the larger window that holds its shadow.
+    private var islandFrameOnScreen: NSRect {
+        guard let tracking, panel != nil else { return .zero }
+        return panel.convertToScreen(tracking.convert(tracking.hoverRect, to: nil))
+    }
+
     private func scheduleCollapse() {
         collapseItem?.cancel()
         let delay = max(0.05, env.settings.autoCollapseDelay)
         let item = DispatchWorkItem { [weak self] in
             Task { @MainActor in
                 guard let self else { return }
-                if !self.panel.frame.contains(NSEvent.mouseLocation) {
+                if !self.islandFrameOnScreen.contains(NSEvent.mouseLocation) {
                     self.collapse()
                 }
             }
